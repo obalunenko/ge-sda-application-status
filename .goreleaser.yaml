@@ -24,14 +24,20 @@ builds:
     # Reproducible builds: file times come from the commit, not the build host.
     mod_timestamp: "{{ .CommitTimestamp }}"
 
+# One macOS binary for both Intel and Apple Silicon instead of two archives.
+universal_binaries:
+  - replace: true
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
 archives:
   - formats: [tar.gz]
-    # OS and arch as `uname` prints them.
+    # OS and arch as `uname` prints them; the macOS universal binary is "all".
     name_template: >-
       {{ .ProjectName }}_
       {{- .Version }}_
       {{- title .Os }}_
-      {{- if eq .Arch "amd64" }}x86_64
+      {{- if eq .Arch "all" }}universal
+      {{- else if eq .Arch "amd64" }}x86_64
       {{- else }}{{ .Arch }}{{ end }}
     format_overrides:
       - goos: windows
@@ -44,13 +50,30 @@ checksum:
   name_template: checksums.txt
 
 changelog:
-  sort: asc
+  # Links to commits and authors.
+  use: github
+  # Keep the commit order; "asc" would sort the messages alphabetically.
+  sort: ""
+  abbrev: 7
+  # The default falls back to "Name <email>" when GitHub can't map the author
+  # to an account; never publish the email.
+  format: "{{ .SHA }}: {{ .Message }}{{ with .AuthorUsername }} (@{{ . }}){{ end }}"
   filters:
     exclude:
       - "^docs:"
       - "^test:"
       - "^ci:"
-      - "^Merge "
+      - Merge pull request
+      - Merge branch
+  groups:
+    - title: New Features
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: Bug fixes
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 10
+    - title: Other work
+      order: 999
 
 release:
   footer: >-

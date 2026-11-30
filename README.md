@@ -115,7 +115,7 @@ export SDA_DATA_DIR=$PWD/.data   # .data/ уже в .gitignore
 ## Релиз
 
 Релизы собирает [GoReleaser](https://goreleaser.com): тег `v*` запускает workflow `Release`, который
-проверяет `go.mod` и тесты, собирает бинарники для macOS, Linux и Windows (amd64/arm64),
+проверяет `go.mod` и тесты, собирает бинарники для Linux и Windows (amd64/arm64) и один универсальный для macOS (Intel и Apple Silicon),
 архивы и `checksums.txt` и публикует GitHub Release с changelog.
 
 ```sh
