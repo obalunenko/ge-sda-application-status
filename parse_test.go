@@ -116,28 +116,29 @@ func TestFingerprint(t *testing.T) {
 		return app
 	}
 
+	// The same application as the server returns it for ka-ge and en-us.
 	ka := parse(t, `{"status":"დასკვნის მომზადება","statusID":"7","endDate":"2026-12-10T00:00:00",
 		"documents":[{"description":"მოქალაქის განცხადება","timeStamp":"2026-11-11T09:12:00"}]}`)
-	ru := parse(t, `{"status":"Подготовка заключения","statusID":"7","endDate":"2026-12-10T00:00:00",
-		"documents":[{"description":"Заявление гражданина","timeStamp":"2026-11-11T09:12:00"}]}`)
+	en := parse(t, `{"status":"Opinion being prepared","statusID":"7","endDate":"2026-12-10T00:00:00",
+		"documents":[{"description":"Citizen's application","timeStamp":"2026-11-11T09:12:00"}]}`)
 
 	t.Run("language switch is not a change", func(t *testing.T) {
-		assert.Equal(t, ka.fingerprint(), ru.fingerprint())
+		assert.Equal(t, ka.fingerprint(), en.fingerprint())
 	})
 
 	t.Run("new statusID is a change", func(t *testing.T) {
-		next := parse(t, `{"status":"Подготовка заключения","statusID":"8","endDate":"2026-12-10T00:00:00",
-			"documents":[{"description":"Заявление гражданина","timeStamp":"2026-11-11T09:12:00"}]}`)
+		next := parse(t, `{"status":"Decision made","statusID":"8","endDate":"2026-12-10T00:00:00",
+			"documents":[{"description":"Citizen's application","timeStamp":"2026-11-11T09:12:00"}]}`)
 
-		assert.NotEqual(t, ru.fingerprint(), next.fingerprint())
+		assert.NotEqual(t, en.fingerprint(), next.fingerprint())
 	})
 
 	t.Run("new document is a change", func(t *testing.T) {
-		next := parse(t, `{"status":"Подготовка заключения","statusID":"7","endDate":"2026-12-10T00:00:00",
-			"documents":[{"description":"Заявление гражданина","timeStamp":"2026-11-11T09:12:00"},
-			{"description":"Решение","timeStamp":"2026-12-01T12:00:00"}]}`)
+		next := parse(t, `{"status":"Opinion being prepared","statusID":"7","endDate":"2026-12-10T00:00:00",
+			"documents":[{"description":"Citizen's application","timeStamp":"2026-11-11T09:12:00"},
+			{"description":"Decision","timeStamp":"2026-12-01T12:00:00"}]}`)
 
-		assert.NotEqual(t, ru.fingerprint(), next.fingerprint())
+		assert.NotEqual(t, en.fingerprint(), next.fingerprint())
 	})
 
 	t.Run("falls back to status text without statusID", func(t *testing.T) {

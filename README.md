@@ -58,18 +58,20 @@ export SDA_NUMBER=1234567890 SDA_CODE=01-ABCDE SDA_LANG=en-us
 ge-sda-application-status
 ```
 
-Example output. The labels are in English; the values come from the server in the language
-selected with `-lang` (`ru-ru` here):
+Example output with `-lang en-us` (the service, status and document names come from the server in
+the selected language; the applicant's name is shown as registered, usually in Georgian):
 
 ```
+Opening the browser; the captcha and the search are handled automatically.
+
 Application:   1234567890
 Applicant:     …
-Service:       Трудовой вид на жительство
-Status:        Подготовка заключения
+Service:       Labour residence permit
+Status:        Opinion being prepared
 Filed:         10.11.2026 17:48
 Decision due:  10.12.2026
 Documents:
-  • 11.11.2026 09:12 Заявление гражданина
+  • 11.11.2026 09:12 Citizen's application
 
 No changes since the last check.
 Full response: /Users/you/Library/Application Support/sda-status/1234567890.json
