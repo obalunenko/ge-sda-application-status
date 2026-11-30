@@ -23,7 +23,17 @@
 
 ## Установка
 
-Нужны Go 1.27+ и Google Chrome. Проверялось на macOS.
+Нужен Google Chrome. Проверялось на macOS; сборки для Linux и Windows есть, но не проверялись.
+
+Готовый бинарник — на странице [Releases](https://github.com/obalunenko/ge-sda-application-status/releases):
+скачайте архив для своей системы и распакуйте. На macOS файл из браузера помечается карантином
+(бинарник не подписан), снимите пометку:
+
+```sh
+xattr -d com.apple.quarantine ge-sda-application-status
+```
+
+Через Go (нужен Go 1.27+):
 
 ```sh
 go install github.com/obalunenko/ge-sda-application-status@latest
@@ -75,6 +85,7 @@ ge-sda-application-status
 | `-timeout`  | `5m`                                       | сколько ждать ответа                                           |
 | `-data-dir` | `$SDA_DATA_DIR` или `~/Library/Application Support/sda-status` | профиль Chrome и последний результат       |
 | `-notify`   | `true`                                     | уведомление macOS при изменении                                |
+| `-version`  | —                                          | показать версию и выйти                                        |
 
 Язык переключается внутри страницы: сайт передаёт его в API заголовком `language`, и сервер отвечает
 на нём (статус, услуга, документы, сообщения об ошибках). Параметр `language` в адресе формы сайт игнорирует.
@@ -100,6 +111,24 @@ export SDA_DATA_DIR=$PWD/.data   # .data/ уже в .gitignore
   картинками. Если задание появится, решать его придётся вам. Google может ужесточить проверку в любой момент.
 - Сразу после первого запуска с новым профилем Chrome страница иногда не загружается
   (`net::ERR_CERT_VERIFIER_CHANGED`) — утилита сама перезагружает её.
+
+## Релиз
+
+Релизы собирает [GoReleaser](https://goreleaser.com): тег `v*` запускает workflow `Release`, который
+проверяет `go.mod` и тесты, собирает бинарники для macOS, Linux и Windows (amd64/arm64),
+архивы и `checksums.txt` и публикует GitHub Release с changelog.
+
+```sh
+git tag -a v0.1.0 -m v0.1.0
+git push origin v0.1.0
+```
+
+Проверить конфиг и собрать локально без публикации:
+
+```sh
+goreleaser check
+goreleaser release --snapshot --clean   # результат в dist/
+```
 
 ## Лицензия
 

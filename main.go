@@ -44,13 +44,14 @@ func isAPIURL(u string) bool {
 }
 
 type config struct {
-	number  string
-	code    string
-	lang    string
-	timeout time.Duration
-	dataDir string
-	notify  bool
-	auto    bool
+	number      string
+	code        string
+	lang        string
+	timeout     time.Duration
+	dataDir     string
+	notify      bool
+	auto        bool
+	showVersion bool
 }
 
 func main() {
@@ -59,6 +60,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		flag.Usage()
 		os.Exit(2)
+	}
+
+	if cfg.showVersion {
+		if err := printVersion(os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
+
+		return
 	}
 
 	if err := run(cfg); err != nil {
@@ -79,7 +89,12 @@ func parseFlags() (config, error) {
 	flag.StringVar(&cfg.dataDir, "data-dir", defDir, "where to keep the Chrome profile and the last result (env SDA_DATA_DIR)")
 	flag.BoolVar(&cfg.notify, "notify", true, "show a macOS notification when the status changes")
 	flag.BoolVar(&cfg.auto, "auto", true, "tick the captcha checkbox and press Search automatically")
+	flag.BoolVar(&cfg.showVersion, "version", false, "print the version and exit")
 	flag.Parse()
+
+	if cfg.showVersion {
+		return cfg, nil
+	}
 
 	if cfg.number == "" || cfg.code == "" {
 		return cfg, errors.New("both -number and -code are required")

@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/chromedp/cdproto v0.160.12
 	github.com/chromedp/chromedp v0.24.1
+	github.com/obalunenko/version v1.4.0
 	github.com/stretchr/testify v1.12.1
 )
 

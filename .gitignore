@@ -7,3 +7,6 @@
 
 # Local results (SDA_DATA_DIR=$PWD/.data): personal data, never commit
 .data/
+
+# GoReleaser output
+/dist/

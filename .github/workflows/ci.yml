@@ -1,9 +1,17 @@
 name: CI
 
+# One run per change: a push to a PR branch triggers only pull_request (push is
+# limited to main), a merge triggers only push, and tags go to release.yml only.
 on:
   push:
     branches: [main]
   pull_request:
+
+# A new push to a PR cancels the run for the previous commit. Runs on main are
+# never cancelled, so every commit there keeps its status.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -24,3 +32,13 @@ jobs:
         run: go test -race ./...
       - name: Build
         run: go build ./...
+
+  goreleaser-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: check
