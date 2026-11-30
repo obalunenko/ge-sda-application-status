@@ -4,6 +4,8 @@ github.com/chromedp/chromedp v0.24.1 h1:RkHAMDYEv7AlMStafKA97fope7gPdCwS2G3d7E4A
 github.com/chromedp/chromedp v0.24.1/go.mod h1:o9EBg6rB57R25JMXR6QMIHdik4D2hiMXM0bZae58RIk=
 github.com/go-json-experiment/json v0.0.0-20260213210345-44df1a37e875 h1:XGPtjxqp0FS8jj1Z7QGcSOSgyq1fUPjNyJXvi3KfI4A=
 github.com/go-json-experiment/json v0.0.0-20260213210345-44df1a37e875/go.mod h1:uNVvRXArCGbZ508SxYYTC5v1JWoz2voff5pm25jU1Ok=
+github.com/obalunenko/version v1.4.0 h1:KXcerQ90SGZDpTlUzJ2Ch/bCE1bqOshzV8JGleeykJo=
+github.com/obalunenko/version v1.4.0/go.mod h1:6Typ8UM6PZZ2bryOhaW1yEPcTiNvRv2gBG6nJg/bNWY=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

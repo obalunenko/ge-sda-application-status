@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: ge-sda-application-status
+
+before:
+  hooks:
+    # Fail instead of silently releasing a tree that differs from the tag.
+    - go mod tidy -diff
+    - go test ./...
+
+builds:
+  - main: .
+    binary: ge-sda-application-status
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    # No -X: github.com/obalunenko/version reads the version, commit and date
+    # from the build info that `go build` stamps from git (v0.1.0 at a tag).
+    ldflags:
+      - -s -w
+    # Reproducible builds: file times come from the commit, not the build host.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    # OS and arch as `uname` prints them.
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^Merge "
+
+release:
+  footer: >-
+
+    ---
+
+    Released by [GoReleaser](https://github.com/goreleaser/goreleaser).
