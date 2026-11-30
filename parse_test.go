@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -144,5 +146,22 @@ func TestFingerprint(t *testing.T) {
 
 		assert.Equal(t, "A", a.statusKey())
 		assert.NotEqual(t, a.fingerprint(), b.fingerprint())
+	})
+}
+
+func TestDefaultDataDir(t *testing.T) {
+	t.Run("SDA_DATA_DIR wins", func(t *testing.T) {
+		t.Setenv("SDA_DATA_DIR", "/tmp/sda-data")
+
+		assert.Equal(t, "/tmp/sda-data", defaultDataDir())
+	})
+
+	t.Run("user config dir otherwise", func(t *testing.T) {
+		t.Setenv("SDA_DATA_DIR", "")
+
+		cfgDir, err := os.UserConfigDir()
+		require.NoError(t, err)
+
+		assert.Equal(t, filepath.Join(cfgDir, "sda-status"), defaultDataDir())
 	})
 }

@@ -76,7 +76,7 @@ func parseFlags() (config, error) {
 	flag.StringVar(&cfg.code, "code", os.Getenv("SDA_CODE"), "application code word (env SDA_CODE)")
 	flag.StringVar(&cfg.lang, "lang", os.Getenv("SDA_LANG"), "language of the page and of the API response: ka-ge, en-us or ru-ru; empty keeps the site's ka-ge (env SDA_LANG)")
 	flag.DurationVar(&cfg.timeout, "timeout", 5*time.Minute, "how long to wait for the captcha to be solved")
-	flag.StringVar(&cfg.dataDir, "data-dir", defDir, "where to keep the Chrome profile and the last result")
+	flag.StringVar(&cfg.dataDir, "data-dir", defDir, "where to keep the Chrome profile and the last result (env SDA_DATA_DIR)")
 	flag.BoolVar(&cfg.notify, "notify", true, "show a macOS notification when the status changes")
 	flag.BoolVar(&cfg.auto, "auto", true, "tick the captcha checkbox and press Search automatically")
 	flag.Parse()
@@ -94,7 +94,15 @@ func parseFlags() (config, error) {
 	return cfg, nil
 }
 
+// defaultDataDir is $SDA_DATA_DIR, or else a folder in the user config dir
+// (~/Library/Application Support/sda-status on macOS). It does not depend on
+// the current directory, so the previous result is found wherever the tool
+// runs from.
 func defaultDataDir() string {
+	if dir := os.Getenv("SDA_DATA_DIR"); dir != "" {
+		return dir
+	}
+
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		dir = os.TempDir()
@@ -154,6 +162,12 @@ func run(cfg config) error {
 	if err := os.WriteFile(statePath, prettyJSON(raw), 0o600); err != nil {
 		return fmt.Errorf("save result: %w", err)
 	}
+
+	if abs, err := filepath.Abs(statePath); err == nil {
+		statePath = abs
+	}
+
+	fmt.Println("Полный ответ:", statePath)
 
 	return nil
 }
