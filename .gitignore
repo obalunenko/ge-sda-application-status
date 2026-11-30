@@ -1,0 +1,6 @@
+# Binaries
+/ge-sda-application-status
+/sda-status
+
+# macOS
+.DS_Store
