@@ -60,11 +60,11 @@ func TestApplicationPrint(t *testing.T) {
 
 	// Empty fields (applicant, service) are skipped.
 	assert.Equal(t, "\n"+
-		"Заявление:     1234567890\n"+
-		"Статус:        Pending\n"+
-		"Подано:        10.11.2026 17:48\n"+
-		"Срок решения:  10.12.2026\n"+
-		"Документы:\n"+
+		"Application:   1234567890\n"+
+		"Status:        Pending\n"+
+		"Filed:         10.11.2026 17:48\n"+
+		"Decision due:  10.12.2026\n"+
+		"Documents:\n"+
 		"  • 11.11.2026 09:12 Decision\n", buf.String())
 }
 

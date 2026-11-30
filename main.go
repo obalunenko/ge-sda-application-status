@@ -144,7 +144,7 @@ func run(cfg config) error {
 	// The frontend itself guards with `e = e || {}`, so an empty/null 200 is
 	// possible. Do not overwrite the saved state with it or fire a false alert.
 	if app.Status == "" {
-		return fmt.Errorf("в ответе API нет статуса, результат не сохранён: %.300s", raw)
+		return fmt.Errorf("API response has no status, result not saved: %.300s", raw)
 	}
 
 	app.print(os.Stdout)
@@ -158,20 +158,20 @@ func run(cfg config) error {
 
 	switch {
 	case prev == nil:
-		fmt.Println("\nПервая проверка — результат сохранён для сравнения.")
+		fmt.Println("\nFirst check: the result is saved for comparison.")
 	case prev.fingerprint() != app.fingerprint():
-		msg := fmt.Sprintf("Статус изменился: %q → %q", prev.Status, app.Status)
+		msg := fmt.Sprintf("Status changed: %q → %q", prev.Status, app.Status)
 		if prev.statusKey() == app.statusKey() {
-			msg = "В заявлении появились изменения (документы/даты)."
+			msg = "The application changed (documents or dates)."
 		}
 
 		fmt.Println("\n⚠️ ", msg)
 
 		if cfg.notify {
-			notify("SDA: заявление "+cfg.number, msg)
+			notify("SDA: application "+cfg.number, msg)
 		}
 	default:
-		fmt.Println("\nБез изменений с прошлой проверки.")
+		fmt.Println("\nNo changes since the last check.")
 	}
 
 	if err := os.WriteFile(statePath, prettyJSON(raw), 0o600); err != nil {
@@ -182,7 +182,7 @@ func run(cfg config) error {
 		statePath = abs
 	}
 
-	fmt.Println("Полный ответ:", statePath)
+	fmt.Println("Full response:", statePath)
 
 	return nil
 }
@@ -245,7 +245,7 @@ func fetchViaBrowser(cfg config) ([]byte, error) {
 				// this number and code was not found".
 				go func() {
 					res, _ := chromedp.Call(ctx, network.GetResponseBody, network.GetResponseBodyParams{RequestID: id})
-					fmt.Printf("Сервер ответил %d: %.300s\nПроверьте номер и код или попробуйте ещё раз в окне браузера.\n",
+					fmt.Printf("Server responded %d: %.300s\nCheck the number and code, or try again in the browser window.\n",
 						status, strings.Trim(string(res.Body), "\" \r\n"))
 				}()
 
@@ -273,9 +273,9 @@ func fetchViaBrowser(cfg config) ([]byte, error) {
 	target := finderURL + "?" + q.Encode()
 
 	if cfg.auto {
-		fmt.Println("Открываю браузер — капчу и поиск программа нажмёт сама.")
+		fmt.Println("Opening the browser; the captcha and the search are handled automatically.")
 	} else {
-		fmt.Println("Открываю браузер. Отметьте «I'm not a robot» и нажмите Search.")
+		fmt.Println("Opening the browser. Tick \"I'm not a robot\" and press Search.")
 	}
 
 	if _, err := chromedp.Call(ctx, network.Enable, network.EnableParams{}); err != nil {
@@ -305,10 +305,10 @@ func fetchViaBrowser(cfg config) ([]byte, error) {
 		return r.body, nil
 	case <-ctx.Done():
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return nil, fmt.Errorf("не дождался ответа за %s", cfg.timeout)
+			return nil, fmt.Errorf("no response within %s", cfg.timeout)
 		}
 
-		return nil, errors.New("браузер закрыт до получения ответа")
+		return nil, errors.New("the browser was closed before the response arrived")
 	}
 }
 
@@ -326,11 +326,11 @@ func ensureFormLoaded(ctx context.Context) {
 		}
 
 		if i == attempts {
-			fmt.Println("Форма поиска так и не появилась — обновите страницу в браузере (⌘R).")
+			fmt.Println("The search form did not appear; reload the page in the browser (⌘R).")
 			return
 		}
 
-		fmt.Println("Страница не загрузилась, перезагружаю…")
+		fmt.Println("The page did not load, reloading…")
 
 		if err := chromedp.Do(ctx, chromedp.Reload()); err != nil {
 			return
@@ -378,7 +378,7 @@ const setLanguageJS = `((lang) => {
 func setLanguage(ctx context.Context, lang string) {
 	ok, err := chromedp.Run(ctx, chromedp.Evaluate[bool](fmt.Sprintf(setLanguageJS, lang)))
 	if err != nil || !ok {
-		fmt.Printf("Не удалось переключить язык на %s, ответ будет на грузинском.\n", lang)
+		fmt.Printf("Could not switch the language to %s; the response will be in Georgian.\n", lang)
 		return
 	}
 
@@ -426,7 +426,7 @@ type captchaState struct {
 func autoSubmit(ctx context.Context) {
 	if _, ok := waitCaptcha(ctx, 15*time.Second); !ok {
 		if ctx.Err() == nil {
-			fmt.Println("Не нашёл капчу — отметьте её и нажмите Search вручную.")
+			fmt.Println("Captcha not found; tick it and press Search manually.")
 		}
 
 		return
@@ -466,7 +466,7 @@ func autoSubmit(ctx context.Context) {
 			// search again once the user ticks it anew.
 			submitted = false
 		case st.Challenge && !toldChallenge:
-			fmt.Println("Google просит решить задание с картинками — решите его в окне браузера, поиск отправится сам.")
+			fmt.Println("Google asks to solve a picture challenge; solve it in the browser window and the search is sent automatically.")
 
 			toldChallenge = true
 		}
@@ -558,17 +558,17 @@ func (a *application) print(w io.Writer) {
 		}
 	}
 
-	line("Заявление", a.Number)
-	line("Заявитель", a.Person)
-	line("Услуга", a.Service)
-	line("Статус", a.Status)
-	line("Подано", humanDate(a.StartDate))
+	line("Application", a.Number)
+	line("Applicant", a.Person)
+	line("Service", a.Service)
+	line("Status", a.Status)
+	line("Filed", humanDate(a.StartDate))
 	// The site labels it "date of issue", but for a pending application it
 	// holds the deadline: exactly 30 days after filing, at 00:00.
-	line("Срок решения", humanDate(a.EndDate))
+	line("Decision due", humanDate(a.EndDate))
 
 	if len(a.Documents) > 0 {
-		fmt.Fprintln(w, "Документы:")
+		fmt.Fprintln(w, "Documents:")
 
 		for _, d := range a.Documents {
 			fmt.Fprintf(w, "  • %s %s\n", humanDate(d.TimeStamp), d.Name)
