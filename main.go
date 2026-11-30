@@ -15,6 +15,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"os/exec"
@@ -520,7 +521,7 @@ func parseApplication(raw []byte) (*application, error) {
 	return app, nil
 }
 
-func (a *application) print(w *os.File) {
+func (a *application) print(w io.Writer) {
 	fmt.Fprintln(w)
 	line := func(label, v string) {
 		if v != "" {

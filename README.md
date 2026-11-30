@@ -23,7 +23,7 @@
 
 ## Установка
 
-Нужны Go 1.25+ и Google Chrome. Проверялось на macOS.
+Нужны Go 1.27+ и Google Chrome. Проверялось на macOS.
 
 ```sh
 go install github.com/obalunenko/ge-sda-application-status@latest
